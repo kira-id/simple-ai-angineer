@@ -257,27 +257,74 @@ class ContainerInteractor:
         try:
             logger.info(f"Executing command in container {container.id}: {cmd}")
             
-            # Execute the command
-            result = container.exec_run(
-                cmd=cmd,
-                stdin=stdin is not None,
-                demux=True  # Separate stdout and stderr
-            )
-            
-            # Get output
-            output, error_output = result.output if result.output else (b"", b"")
-            
-            stdout = output.decode("utf-8") if isinstance(output, bytes) else str(output)
-            stderr = error_output.decode("utf-8") if isinstance(error_output, bytes) else str(error_output)
-            
-            success = result.exit_code == 0
-            
-            if success:
-                logger.info(f"Command executed successfully in container {container.id}")
-            else:
-                logger.warning(f"Command failed in container {container.id} with exit code {result.exit_code}")
+            # For commands with stdin input, we need a different approach
+            # due to limitations in the Podman Python SDK's exec_run method
+            if stdin is not None:
+                # Use subprocess approach for commands that require stdin
+                import subprocess
+                import json
                 
-            return success, stdout, stderr
+                # Prepare the exec command
+                exec_cmd = ["podman", "exec", "-i", container.id] + cmd.split()
+                
+                logger.info(f"Executing with subprocess: {' '.join(exec_cmd)}")
+                
+                # Run the command with stdin input
+                process = subprocess.Popen(
+                    exec_cmd,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True
+                )
+                
+                # Send stdin data and get output
+                stdout_data, stderr_data = process.communicate(input=stdin)
+                exit_code = process.returncode
+                
+                success = exit_code == 0
+                
+                if success:
+                    logger.info(f"Command executed successfully in container {container.id}")
+                else:
+                    logger.warning(f"Command failed in container {container.id} with exit code {exit_code}")
+                    
+                return success, stdout_data, stderr_data
+            else:
+                # Execute the command normally for commands without stdin
+                result = container.exec_run(
+                    cmd=cmd,
+                    demux=True  # Separate stdout and stderr
+                )
+                
+                # Get output - result is a tuple of (exit_code, (stdout, stderr))
+                if isinstance(result, tuple) and len(result) == 2:
+                    exit_code, output = result
+                    if isinstance(output, tuple) and len(output) == 2:
+                        stdout_data, stderr_data = output
+                    else:
+                        stdout_data, stderr_data = output, b""
+                else:
+                    # Handle case where result is an object with attributes
+                    exit_code = getattr(result, 'exit_code', -1)
+                    output = getattr(result, 'output', (b"", b""))
+                    if isinstance(output, tuple) and len(output) == 2:
+                        stdout_data, stderr_data = output
+                    else:
+                        stdout_data, stderr_data = b"", b""
+                
+                # Process output
+                stdout = stdout_data.decode("utf-8") if isinstance(stdout_data, bytes) else str(stdout_data)
+                stderr = stderr_data.decode("utf-8") if isinstance(stderr_data, bytes) else str(stderr_data)
+                
+                success = exit_code == 0
+                
+                if success:
+                    logger.info(f"Command executed successfully in container {container.id}")
+                else:
+                    logger.warning(f"Command failed in container {container.id} with exit code {exit_code}")
+                    
+                return success, stdout, stderr
         except Exception as e:
             logger.error(f"Failed to execute command in container {container.id}: {e}")
             return False, "", str(e)
@@ -309,12 +356,27 @@ class ContainerInteractor:
                 demux=True
             )
             
-            output, error_output = result.output if result.output else (b"", b"")
+            # Get output - result is a tuple of (exit_code, (stdout, stderr))
+            if isinstance(result, tuple) and len(result) == 2:
+                exit_code, output = result
+                if isinstance(output, tuple) and len(output) == 2:
+                    stdout_data, stderr_data = output
+                else:
+                    stdout_data, stderr_data = output, b""
+            else:
+                # Handle case where result is an object with attributes
+                exit_code = getattr(result, 'exit_code', -1)
+                output = getattr(result, 'output', (b"", b""))
+                if isinstance(output, tuple) and len(output) == 2:
+                    stdout_data, stderr_data = output
+                else:
+                    stdout_data, stderr_data = b"", b""
             
-            stdout = output.decode("utf-8") if isinstance(output, bytes) else str(output)
-            stderr = error_output.decode("utf-8") if isinstance(error_output, bytes) else str(error_output)
+            # Process output
+            stdout = stdout_data.decode("utf-8") if isinstance(stdout_data, bytes) else str(stdout_data)
+            stderr = stderr_data.decode("utf-8") if isinstance(stderr_data, bytes) else str(stderr_data)
             
-            success = result.exit_code == 0
+            success = exit_code == 0
             
             if success:
                 logger.info(f"Interactive session completed successfully with container {container.id}")
