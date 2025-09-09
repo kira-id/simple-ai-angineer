@@ -1,0 +1,2 @@
+[console_scripts]
+kira-engineer = kira_engineer.cli:main

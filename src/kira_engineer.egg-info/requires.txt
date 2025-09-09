@@ -1,0 +1,11 @@
+podman>=4.0.0
+
+[:python_version < "3.10"]
+typing_extensions>=3.10.0
+
+[dev]
+pytest>=6.0
+pytest-cov>=2.10
+black>=21.0
+flake8>=3.8
+mypy>=0.910

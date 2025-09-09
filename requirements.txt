@@ -1,0 +1,2 @@
+podman>=4.0.0
+typing_extensions>=3.10.0; python_version < '3.10'
