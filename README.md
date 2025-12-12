@@ -2,18 +2,18 @@
 
 **A Python library for reliable Podman container automation**
 
-Kira Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your workflow.
+Kira Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your tasks instead of container plumbing.
 
 ## Features
 
-- **Robust container management**: Create, start, stop, and remove containers with automatic cleanup
+- **Container lifecycle**: Create, start, stop, and remove containers programmatically
 - **Command execution**: Run commands inside containers with stdin/stdout support
-- **Context manager**: Automatic resource cleanup with `container_context`
+- **Automatic cleanup**: Context manager for safe resource handling
 - **Retry logic**: Built-in retries for unreliable operations
 - **File transfer**: Copy files to/from containers
-- **Statistics**: Collect container metrics
-- **CLI included**: Quick operations without writing Python code
-- **Comprehensive logging**: Debug issues with detailed logs
+- **Stats & monitoring**: Collect container metrics
+- **CLI included**: Quick operations without writing code
+- **Error handling**: Clear exceptions and logging
 
 ## Installation
 
@@ -21,7 +21,7 @@ Kira Engineer simplifies running, managing, and interacting with Podman containe
 
 - Python 3.8+
 - Podman service running
-- Podman socket accessible
+- Podman socket accessible (user or system)
 
 ### Install from source
 
@@ -58,20 +58,15 @@ kira-engineer --image ubuntu:latest --interactive
 ```python
 from kira_engineer import ContainerInteractor, container_context
 
-# Initialize and connect
 interactor = ContainerInteractor()
-interactor.connect()
-
-# Run commands in a container
-with container_context(interactor, "alpine:latest") as container:
-    success, stdout, stderr = interactor.execute_command(
-        container,
-        "echo 'Hello from Podman!'"
-    )
-    print(stdout)
-
-# Disconnect when done
-interactor.disconnect()
+if interactor.connect():
+    with container_context(interactor, "alpine:latest") as container:
+        success, stdout, stderr = interactor.execute_command(
+            container, "echo 'Hello from Podman!'"
+        )
+        if success:
+            print(stdout)
+    interactor.disconnect()
 ```
 
 ### Advanced features
@@ -80,22 +75,23 @@ interactor.disconnect()
 from kira_engineer.advanced import AdvancedContainerInteractor
 
 interactor = AdvancedContainerInteractor()
-interactor.connect()
+if interactor.connect():
+    with container_context(interactor, "alpine:latest") as container:
+        # Execute with retries
+        result = interactor.execute_command_with_retry(
+            container,
+            "cat /tmp/test_file.txt",
+            max_retries=3,
+            retry_delay=0.5
+        )
 
-with container_context(interactor, "alpine:latest") as container:
-    # Execute with retries
-    result = interactor.execute_command_with_retry(
-        container,
-        "cat /tmp/test_file.txt",
-        max_retries=3,
-        retry_delay=0.5
-    )
-
-    # Copy files
-    interactor.copy_file_to_container("local_file.txt", "/tmp/container_file.txt")
-    interactor.copy_file_from_container("/tmp/container_file.txt", "local_copy.txt")
-
-interactor.disconnect()
+        # Copy files
+        interactor.copy_file_to_container(
+            container, "local_file.txt", "/tmp/container_file.txt"
+        )
+        interactor.copy_file_from_container(
+            container, "/tmp/container_file.txt", "local_copy.txt"
+        )
 ```
 
 ## Configuration
@@ -104,15 +100,8 @@ interactor.disconnect()
 
 The library auto-detects the Podman socket URL. You can override it:
 
-1. **Environment variable**:
-   ```bash
-   export PODMAN_URL="unix:///run/podman/podman.sock"
-   ```
-
-2. **Direct parameter**:
-   ```python
-   interactor = ContainerInteractor(podman_url="unix:///run/podman/podman.sock")
-   ```
+1. **Environment variable**: `export PODMAN_URL=unix:///run/podman/podman.sock`
+2. **Parameter**: `ContainerInteractor(podman_url="your-url")`
 
 Common socket locations:
 - User socket: `unix:///run/user/{uid}/podman/podman.sock`
@@ -126,13 +115,13 @@ Common socket locations:
 pip install -e ".[dev]"
 ```
 
-### Run tests
+### Testing
 
 ```bash
 pytest
 ```
 
-### Format code
+### Formatting
 
 ```bash
 black .
@@ -141,14 +130,14 @@ flake8
 
 ## Troubleshooting
 
-- **Connection issues**: Ensure Podman service is running and the socket is accessible
-- **Permission errors**: Check socket permissions or run as root
-- **Debug logs**: Enable verbose logging with `setup_logging(logging.DEBUG)`
+- **Connection errors**: Ensure Podman service is running and socket is accessible
+- **Permission issues**: Check socket permissions or use `sudo`
+- **Missing images**: Pull images manually with `podman pull image:tag`
 
 ## Contributing
 
-Contributions are welcome! Please open an issue or submit a pull request.
+Contributions welcome! Open an issue or submit a pull request.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) for details.
+Apache License 2.0 – see [LICENSE](LICENSE) for details.
