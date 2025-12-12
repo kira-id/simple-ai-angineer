@@ -1,8 +1,8 @@
-# Simple AI Engineer: Podman Container Automation for Python
+# Kira Engineer: Reliable Podman Container Automation for Python
 
 **A Python library for reliable Podman container automation**
 
-Simple AI Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your tasks instead of container plumbing.
+Kira Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your tasks instead of container plumbing.
 
 ## Why This Repository
 
