@@ -1,23 +1,23 @@
-# Python Library for Podman Container Automation
+# Simple AI Engineer: Podman Container Automation Library
 
-A focused Python library that simplifies Podman container management through a clean API and CLI interface. The library handles container lifecycle operations, command execution, and file transfers with minimal boilerplate code.
+A Python library that simplifies Podman container management through a clean API and CLI interface, specifically designed for automated testing, CI/CD pipelines, and development environments. The library provides automatic lifecycle management, command execution with error handling, and file transfer capabilities between host and containers.
 
 ## Why This Repository
 
-This repository provides a Python library specifically designed for Podman container automation, addressing common pain points in container management:
+This repository addresses common pain points in Podman container management by providing:
 
-- **Clean Python API** for programmatic container control
+- **Clean Python API** for programmatic container control with minimal boilerplate
 - **CLI tool** (`kira-engineer`) for quick container operations
-- **Automatic context managers** for container lifecycle management
+- **Automatic context managers** for container lifecycle (create/start/stop/remove)
 - **File transfer utilities** between host and containers
-- **Command execution** with built-in error handling
+- **Command execution** with built-in error handling and return value processing
 
 ## Background
 
 While Podman offers powerful container management capabilities, its Python API often requires significant boilerplate for common tasks. This library provides a higher-level abstraction that:
 
-- Automatically handles connection management to Podman
-- Manages complete container lifecycle (create/start/stop/remove)
+- Automatically handles connection management to Podman via socket
+- Manages complete container lifecycle with context managers
 - Executes commands with proper error handling and return value processing
 - Supports both simple and advanced use cases through a consistent interface
 
