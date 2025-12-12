@@ -155,3 +155,4 @@ ENV/
 
 # Generated container configuration
 cli_container_config.json
+.aider*
