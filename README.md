@@ -1,31 +1,35 @@
-# Simple AI Engineer: Python Library for Podman Container Automation
+# Python Library for Podman Container Automation
 
-A Python library that simplifies Podman container management with a clean API and CLI. Automate container lifecycle, execute commands, and handle file transfers with minimal boilerplate.
+A focused Python library that simplifies Podman container management through a clean API and CLI interface. The library handles container lifecycle operations, command execution, and file transfers with minimal boilerplate code.
 
 ## Why This Repository
 
-This repository provides a focused Python library for Podman container automation. It eliminates repetitive container management code by offering:
+This repository provides a Python library specifically designed for Podman container automation, addressing common pain points in container management:
+
 - **Clean Python API** for programmatic container control
 - **CLI tool** (`kira-engineer`) for quick container operations
-- **Context managers** for automatic container cleanup
+- **Automatic context managers** for container lifecycle management
 - **File transfer utilities** between host and containers
-- **Command execution** with retry logic
+- **Command execution** with built-in error handling
 
 ## Background
 
-Podman offers powerful container management, but its Python API requires significant boilerplate for common tasks. This library provides a higher-level abstraction that:
-- Handles connection management automatically
-- Manages container lifecycle (create/start/stop/remove)
-- Executes commands with proper error handling
-- Supports both simple and advanced use cases
+While Podman offers powerful container management capabilities, its Python API often requires significant boilerplate for common tasks. This library provides a higher-level abstraction that:
+
+- Automatically handles connection management to Podman
+- Manages complete container lifecycle (create/start/stop/remove)
+- Executes commands with proper error handling and return value processing
+- Supports both simple and advanced use cases through a consistent interface
 
 ## Use Cases
 
+The library is particularly useful for:
+
 - **Automated Testing**: Run tests in isolated containers with automatic cleanup
-- **CI/CD Pipelines**: Integrate containerized build steps
-- **Development Environments**: Quickly spin up disposable containers
-- **Data Processing**: Execute containerized processing tasks
-- **File Operations**: Transfer files between host and containers
+- **CI/CD Pipelines**: Integrate containerized build steps with minimal setup
+- **Development Environments**: Quickly spin up disposable containers for testing
+- **Data Processing**: Execute containerized processing tasks with file I/O
+- **File Operations**: Transfer files between host and containers seamlessly
 
 ## Quick Start
 
@@ -35,7 +39,7 @@ Podman offers powerful container management, but its Python API requires signifi
 kira-engineer --image alpine:latest --command "echo Hello World"
 ```
 
-### Start an interactive shell
+### Start an interactive shell session
 
 ```bash
 kira-engineer --image ubuntu:latest --interactive
@@ -70,7 +74,7 @@ pip install .
 ```python
 from kira_engineer import ContainerInteractor, container_context
 
-# Basic usage
+# Basic usage example
 interactor = ContainerInteractor()
 if interactor.connect():
     with container_context(interactor, "alpine:latest") as container:
@@ -84,13 +88,15 @@ if interactor.connect():
 
 ### Advanced Features
 
+The library includes an advanced interactor with additional capabilities:
+
 ```python
 from kira_engineer.advanced import AdvancedContainerInteractor
 
 interactor = AdvancedContainerInteractor()
 if interactor.connect():
     with container_context(interactor, "alpine:latest") as container:
-        # Execute with retries
+        # Execute with automatic retries
         result = interactor.execute_command_with_retry(
             container,
             "cat /tmp/test_file.txt",
@@ -98,7 +104,7 @@ if interactor.connect():
             retry_delay=0.5
         )
 
-        # Copy files
+        # File transfer operations
         interactor.copy_file_to_container(
             container, "local_file.txt", "/tmp/container_file.txt"
         )
@@ -111,10 +117,10 @@ if interactor.connect():
 
 ### Podman Socket Configuration
 
-The library auto-detects the Podman socket URL. You can override it:
+The library automatically detects the Podman socket URL. You can override this behavior:
 
 1. **Environment variable**: `export PODMAN_URL=unix:///run/podman/podman.sock`
-2. **Parameter**: `ContainerInteractor(podman_url="your-custom-url")`
+2. **Constructor parameter**: `ContainerInteractor(podman_url="your-custom-url")`
 
 Common socket locations:
 - User socket: `unix:///run/user/{uid}/podman/podman.sock`
@@ -122,24 +128,27 @@ Common socket locations:
 
 ## Development Progress
 
-The library is in alpha stage with these implemented features:
-- Core container lifecycle management
-- Command execution with error handling
-- File transfer utilities
-- Context managers for resource cleanup
-- Basic CLI interface
+The library is currently in alpha stage with these implemented features:
 
-Future development focuses on:
+- Core container lifecycle management (create/start/stop/remove)
+- Command execution with error handling and return value processing
+- File transfer utilities between host and containers
+- Context managers for automatic resource cleanup
+- Basic CLI interface for common operations
+
+Future development will focus on:
 - Expanded error recovery mechanisms
 - Performance optimizations
-- Additional utility functions
+- Additional utility functions for common container operations
 
-## What This Repository Not Yet Solved
+## Limitations
 
-- **Kubernetes Integration**: No Kubernetes pod management
+This repository currently does not address:
+
+- **Kubernetes Integration**: No support for Kubernetes pod management
 - **Multi-Container Orchestration**: No built-in container coordination
 - **Extensive Error Recovery**: Basic error handling only
-- **Windows Support**: Primarily tested on Linux/WSL
+- **Windows Support**: Primarily tested on Linux/WSL environments
 
 ## Development
 
@@ -164,17 +173,20 @@ flake8
 
 ## Troubleshooting
 
+Common issues and solutions:
+
 - **Connection errors**: Verify Podman service is running and socket is accessible
 - **Permission issues**: Check socket permissions or use `sudo`
 - **Missing images**: Pull images manually with `podman pull image:tag`
 
 ## Contributing
 
-Contributions are welcome! Please:
-1. Open an issue to discuss changes
-2. Submit pull requests with tests
-3. Follow existing code style
+Contributions are welcome! To contribute:
+
+1. Open an issue to discuss proposed changes
+2. Submit pull requests with accompanying tests
+3. Follow the existing code style and conventions
 
 ## License
 
-Apache License 2.0 - see [LICENSE](LICENSE) for details.
+This project is licensed under the Apache License 2.0 - see [LICENSE](LICENSE) for details.
