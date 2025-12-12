@@ -1,41 +1,23 @@
-# Kira Engineer
+# Simple AI Engineer: Podman Container Automation for Python
 
 **A Python library for reliable Podman container automation**
 
-Kira Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your tasks instead of container plumbing.
+Simple AI Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your tasks instead of container plumbing.
 
-## Features
+## Why This Repository
 
-- **Container lifecycle**: Create, start, stop, and remove containers programmatically
-- **Command execution**: Run commands inside containers with stdin/stdout support
-- **Automatic cleanup**: Context manager for safe resource handling
-- **Retry logic**: Built-in retries for unreliable operations
-- **File transfer**: Copy files to/from containers
-- **Stats & monitoring**: Collect container metrics
-- **CLI included**: Quick operations without writing code
-- **Error handling**: Clear exceptions and logging
+This repository provides a robust Python library for interacting with Podman containers. It is designed to simplify the process of managing container lifecycles, executing commands, and handling file transfers. The library includes a CLI for quick operations and a Python API for more complex interactions.
 
-## Installation
+## Background
 
-### Prerequisites
+Podman is a powerful tool for managing containers, but interacting with it programmatically can be complex. This library abstracts away the low-level details, providing a clean and intuitive interface for common container operations. It is particularly useful for developers who need to automate container management tasks or integrate container operations into their applications.
 
-- Python 3.8+
-- Podman service running
-- Podman socket accessible (user or system)
+## Use Cases
 
-### Install from source
-
-```bash
-git clone <repository-url>
-cd kira-engineer
-pip install -e .
-```
-
-Or install directly:
-
-```bash
-pip install .
-```
+- **Automated Testing**: Run tests in isolated container environments.
+- **CI/CD Pipelines**: Integrate container operations into your build and deployment processes.
+- **Development Environments**: Quickly spin up and manage development containers.
+- **Data Processing**: Execute data processing tasks in containerized environments.
 
 ## Quick Start
 
@@ -49,6 +31,28 @@ kira-engineer --image alpine:latest --command "echo Hello World"
 
 ```bash
 kira-engineer --image ubuntu:latest --interactive
+```
+
+## Installation
+
+### Prerequisites
+
+- Python 3.8+
+- Podman service running
+- Podman socket accessible (user or system)
+
+### Install from source
+
+```bash
+git clone <repository-url>
+cd simple-ai-engineer
+pip install -e .
+```
+
+Or install directly:
+
+```bash
+pip install .
 ```
 
 ## Usage
@@ -106,6 +110,16 @@ The library auto-detects the Podman socket URL. You can override it:
 Common socket locations:
 - User socket: `unix:///run/user/{uid}/podman/podman.sock`
 - System socket: `unix:///run/podman/podman.sock`
+
+## Development Progress
+
+The library is currently in an alpha stage, with core functionality implemented and tested. Future development will focus on expanding the feature set, improving error handling, and enhancing performance.
+
+## What This Repository Not Yet Solved
+
+- **Kubernetes Integration**: Currently, the library does not support Kubernetes integration.
+- **Multi-Container Orchestration**: Advanced orchestration features for managing multiple containers are not yet implemented.
+- **Extensive Error Recovery**: While basic error handling is in place, more robust recovery mechanisms are needed for production environments.
 
 ## Development
 
