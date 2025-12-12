@@ -1,23 +1,31 @@
-# Kira Engineer: Reliable Podman Container Automation for Python
+# Simple AI Engineer: Python Library for Podman Container Automation
 
-**A Python library for reliable Podman container automation**
-
-Kira Engineer simplifies running, managing, and interacting with Podman containers from Python. It handles connection setup, container lifecycle, command execution, and cleanup—so you can focus on your tasks instead of container plumbing.
+A Python library that simplifies Podman container management with a clean API and CLI. Automate container lifecycle, execute commands, and handle file transfers with minimal boilerplate.
 
 ## Why This Repository
 
-This repository provides a robust Python library for interacting with Podman containers. It is designed to simplify the process of managing container lifecycles, executing commands, and handling file transfers. The library includes a CLI for quick operations and a Python API for more complex interactions.
+This repository provides a focused Python library for Podman container automation. It eliminates repetitive container management code by offering:
+- **Clean Python API** for programmatic container control
+- **CLI tool** (`kira-engineer`) for quick container operations
+- **Context managers** for automatic container cleanup
+- **File transfer utilities** between host and containers
+- **Command execution** with retry logic
 
 ## Background
 
-Podman is a powerful tool for managing containers, but interacting with it programmatically can be complex. This library abstracts away the low-level details, providing a clean and intuitive interface for common container operations. It is particularly useful for developers who need to automate container management tasks or integrate container operations into their applications.
+Podman offers powerful container management, but its Python API requires significant boilerplate for common tasks. This library provides a higher-level abstraction that:
+- Handles connection management automatically
+- Manages container lifecycle (create/start/stop/remove)
+- Executes commands with proper error handling
+- Supports both simple and advanced use cases
 
 ## Use Cases
 
-- **Automated Testing**: Run tests in isolated container environments.
-- **CI/CD Pipelines**: Integrate container operations into your build and deployment processes.
-- **Development Environments**: Quickly spin up and manage development containers.
-- **Data Processing**: Execute data processing tasks in containerized environments.
+- **Automated Testing**: Run tests in isolated containers with automatic cleanup
+- **CI/CD Pipelines**: Integrate containerized build steps
+- **Development Environments**: Quickly spin up disposable containers
+- **Data Processing**: Execute containerized processing tasks
+- **File Operations**: Transfer files between host and containers
 
 ## Quick Start
 
@@ -38,18 +46,18 @@ kira-engineer --image ubuntu:latest --interactive
 ### Prerequisites
 
 - Python 3.8+
-- Podman service running
+- Podman 4.0+ installed and running
 - Podman socket accessible (user or system)
 
 ### Install from source
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/yourusername/simple-ai-engineer.git
 cd simple-ai-engineer
 pip install -e .
 ```
 
-Or install directly:
+### Install directly
 
 ```bash
 pip install .
@@ -62,6 +70,7 @@ pip install .
 ```python
 from kira_engineer import ContainerInteractor, container_context
 
+# Basic usage
 interactor = ContainerInteractor()
 if interactor.connect():
     with container_context(interactor, "alpine:latest") as container:
@@ -73,7 +82,7 @@ if interactor.connect():
     interactor.disconnect()
 ```
 
-### Advanced features
+### Advanced Features
 
 ```python
 from kira_engineer.advanced import AdvancedContainerInteractor
@@ -100,12 +109,12 @@ if interactor.connect():
 
 ## Configuration
 
-### Podman socket
+### Podman Socket Configuration
 
 The library auto-detects the Podman socket URL. You can override it:
 
 1. **Environment variable**: `export PODMAN_URL=unix:///run/podman/podman.sock`
-2. **Parameter**: `ContainerInteractor(podman_url="your-url")`
+2. **Parameter**: `ContainerInteractor(podman_url="your-custom-url")`
 
 Common socket locations:
 - User socket: `unix:///run/user/{uid}/podman/podman.sock`
@@ -113,13 +122,24 @@ Common socket locations:
 
 ## Development Progress
 
-The library is currently in an alpha stage, with core functionality implemented and tested. Future development will focus on expanding the feature set, improving error handling, and enhancing performance.
+The library is in alpha stage with these implemented features:
+- Core container lifecycle management
+- Command execution with error handling
+- File transfer utilities
+- Context managers for resource cleanup
+- Basic CLI interface
+
+Future development focuses on:
+- Expanded error recovery mechanisms
+- Performance optimizations
+- Additional utility functions
 
 ## What This Repository Not Yet Solved
 
-- **Kubernetes Integration**: Currently, the library does not support Kubernetes integration.
-- **Multi-Container Orchestration**: Advanced orchestration features for managing multiple containers are not yet implemented.
-- **Extensive Error Recovery**: While basic error handling is in place, more robust recovery mechanisms are needed for production environments.
+- **Kubernetes Integration**: No Kubernetes pod management
+- **Multi-Container Orchestration**: No built-in container coordination
+- **Extensive Error Recovery**: Basic error handling only
+- **Windows Support**: Primarily tested on Linux/WSL
 
 ## Development
 
@@ -144,14 +164,17 @@ flake8
 
 ## Troubleshooting
 
-- **Connection errors**: Ensure Podman service is running and socket is accessible
+- **Connection errors**: Verify Podman service is running and socket is accessible
 - **Permission issues**: Check socket permissions or use `sudo`
 - **Missing images**: Pull images manually with `podman pull image:tag`
 
 ## Contributing
 
-Contributions welcome! Open an issue or submit a pull request.
+Contributions are welcome! Please:
+1. Open an issue to discuss changes
+2. Submit pull requests with tests
+3. Follow existing code style
 
 ## License
 
-Apache License 2.0 – see [LICENSE](LICENSE) for details.
+Apache License 2.0 - see [LICENSE](LICENSE) for details.
